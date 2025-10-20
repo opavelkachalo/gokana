@@ -263,6 +263,49 @@ static void form_kana_darr(kanadarr *darr, const cmdopts *opts)
     }
 }
 
+static int rand_idx(int len)
+{
+    return (int)((double)len*rand()/(RAND_MAX+1.0));
+}
+
+static void run_game(const kanadarr *kanas)
+{
+    int c, i, idx, total, correct;
+    kana cur;
+    char ans[4] = "";
+    idx = rand_idx(kanas->len);
+    cur = kanas->arr[idx];
+    printf("%s\n> ", cur.kana_str);
+    total = 0;
+    correct = 0;
+    i = 0;
+    while((c = getchar()) != EOF) {
+        if(c == '\n') {
+            ans[i] = 0;
+            if(str_cmp(cur.kana_name, ans)) {
+                printf("\033[1;32mCorrect!\033[0m\n");
+                correct++;
+            } else
+                printf("\033[1;31mIncorrect! Answer is %s\033[0m\n",
+                        cur.kana_name);
+            idx = rand_idx(kanas->len);
+            cur = kanas->arr[idx];
+            printf("%s\n> ", cur.kana_str);
+            total++;
+            i = 0;
+            continue;
+        }
+        if(i < 3) {
+            ans[i] = c;
+            i++;
+        } else if(i == 3) {
+            ans[i] = 0;
+        }
+    }
+    printf("\n\033[1;34mYour score: %d correct out of %d\033[0m\n",
+            correct, total);
+}
+
 int main(int argc, char **argv)
 {
     cmdopts opts = { 'b', 'b', "vkgsztdnhbpmyrw", 0 };
@@ -272,5 +315,6 @@ int main(int argc, char **argv)
         print_help_and_exit();
     srand(time(NULL));
     form_kana_darr(&kanas, &opts);
+    run_game(&kanas);
     return 0;
 }
