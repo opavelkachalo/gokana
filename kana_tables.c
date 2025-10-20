@@ -151,7 +151,7 @@ const kana katakana[] = {
 
 const int katakana_len = sizeof(katakana) / sizeof(kana);
 
-const kanacomb hiragana_combs[] = {
+const kana hiragana_combs[] = {
     { "kya", 'k', { 0xe3, 0x81, 0x8d, 0xe3, 0x82, 0x83, 0 } },
     { "sha", 's', { 0xe3, 0x81, 0x97, 0xe3, 0x82, 0x83, 0 } },
     { "cha", 't', { 0xe3, 0x81, 0xa1, 0xe3, 0x82, 0x83, 0 } },
@@ -190,9 +190,9 @@ const kanacomb hiragana_combs[] = {
     { "pyo", 'p', { 0xe3, 0x81, 0xb4, 0xe3, 0x82, 0x87, 0 } },
 };
 
-const int hiragana_combs_len = sizeof(hiragana_combs) / sizeof(kanacomb);
+const int hiragana_combs_len = sizeof(hiragana_combs) / sizeof(kana);
 
-const kanacomb katakana_combs[] = {
+const kana katakana_combs[] = {
     { "kya", 'k', { 0xe3, 0x82, 0xad, 0xe3, 0x83, 0xa3, 0 } },
     { "sha", 's', { 0xe3, 0x82, 0xb7, 0xe3, 0x83, 0xa3, 0 } },
     { "cha", 't', { 0xe3, 0x83, 0x81, 0xe3, 0x83, 0xa3, 0 } },
@@ -231,4 +231,4 @@ const kanacomb katakana_combs[] = {
     { "pyo", 'p', { 0xe3, 0x83, 0x94, 0xe3, 0x83, 0xa7, 0 } },
 };
 
-const int katakana_combs_len = sizeof(katakana_combs) / sizeof(kanacomb);
+const int katakana_combs_len = sizeof(katakana_combs) / sizeof(kana);

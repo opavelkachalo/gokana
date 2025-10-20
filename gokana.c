@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <time.h>
 #include "kana_tables.h"
 
 typedef struct cmd_opts {
@@ -61,19 +62,12 @@ typedef enum arg_type { arg_nothing, arg_kana, arg_comb, arg_row } argtype;
 static void cmdl_missing_value(argtype currarg)
 {
     fprintf(stderr, "gokana: missing value for ");
-    switch(currarg) {
-    case arg_kana:
+    if(currarg == arg_kana)
         fprintf(stderr, "'-kana'");
-        break;
-    case arg_comb:
+    else if(currarg == arg_comb)
         fprintf(stderr, "'-comb'");
-        break;
-    case arg_row:
+    else if(currarg == arg_row)
         fprintf(stderr, "'-row'");
-        break;
-    default:
-        ;
-    }
     fprintf(stderr, " argument\n");
     fprintf(stderr, "Try 'gokana -help' for more information.\n");
     exit(1);
@@ -215,11 +209,68 @@ static void print_help_and_exit()
     exit(0);
 }
 
+typedef struct kana_darr {
+    int len;
+    int capacity;
+    kana *arr;
+} kanadarr;
+
+static void kanadarr_append(kanadarr *darr, kana val)
+{
+    if(darr->len == darr->capacity) {
+        int i;
+        kana *p;
+        if(darr->capacity == 0)
+            darr->capacity = 1;
+        darr->capacity *= 2;
+        p = malloc(sizeof(kana) * darr->capacity);
+        for(i = 0; i < darr->len; i++)
+            p[i] = darr->arr[i];
+        free(darr->arr);
+        darr->arr = p;
+    }
+    darr->arr[darr->len] = val;
+    darr->len++;
+}
+
+static void kanadarr_copy(kanadarr *darr, const kana *arr, int arr_size,
+    const cmdopts *opts)
+{
+    int i;
+    for(i = 0; i < arr_size; i++) {
+        if(str_contains(opts->row, arr[i].kana_row))
+            kanadarr_append(darr, arr[i]);
+    }
+}
+
+static void form_kana_darr(kanadarr *darr, const cmdopts *opts)
+{
+    if(opts->kana == 'h') {
+        kanadarr_copy(darr, hiragana, hiragana_len, opts);
+    } else if(opts->kana == 'k') {
+        kanadarr_copy(darr, katakana, katakana_len, opts);
+    } else if(opts->kana == 'b') {
+        kanadarr_copy(darr, hiragana, hiragana_len, opts);
+        kanadarr_copy(darr, katakana, katakana_len, opts);
+    }
+    if(opts->comb == 'h') {
+        kanadarr_copy(darr, hiragana_combs, hiragana_combs_len, opts);
+    } else if(opts->comb == 'k') {
+        kanadarr_copy(darr, katakana_combs, katakana_combs_len, opts);
+    } else if(opts->comb == 'b') {
+        kanadarr_copy(darr, hiragana_combs, hiragana_combs_len, opts);
+        kanadarr_copy(darr, katakana_combs, katakana_combs_len, opts);
+    }
+}
+
 int main(int argc, char **argv)
 {
     cmdopts opts = { 'b', 'b', "vkgsztdnhbpmyrw", 0 };
+    kanadarr kanas = { 0, 16, malloc(sizeof(kana) * 16) };
     parse_cmdline(argc, argv, &opts);
     if(opts.help)
         print_help_and_exit();
+    srand(time(NULL));
+    form_kana_darr(&kanas, &opts);
     return 0;
 }
