@@ -283,10 +283,10 @@ static void run_game(const kanadarr *kanas)
         if(c == '\n') {
             ans[i] = 0;
             if(str_cmp(cur.kana_name, ans)) {
-                printf("\033[1;32mCorrect!\033[0m\n");
+                printf("\033[0;32mCorrect!\033[0m\n");
                 correct++;
             } else
-                printf("\033[1;31mIncorrect! Answer is %s\033[0m\n",
+                printf("\033[0;31mIncorrect! Answer is %s\033[0m\n",
                         cur.kana_name);
             idx = rand_idx(kanas->len);
             cur = kanas->arr[idx];
@@ -302,7 +302,7 @@ static void run_game(const kanadarr *kanas)
             ans[i] = 0;
         }
     }
-    printf("\n\033[1;34mYour score: %d correct out of %d\033[0m\n",
+    printf("\n\033[0;34mYour score: %d correct out of %d\033[0m\n",
             correct, total);
 }
 
