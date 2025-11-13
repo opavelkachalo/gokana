@@ -18,7 +18,7 @@ static int str_len(const char *str)
     return p - str;
 }
 
-static int str_cmp(const char *str1, const char *str2)
+static int str_eql(const char *str1, const char *str2)
 {
     const char *p1, *p2;
     p1 = str1;
@@ -162,19 +162,19 @@ static void parse_cmdline(int argc, char **argv, cmdopts *opts)
     int i;
     argtype currarg = arg_nothing;
     for(i = 1; i < argc; i++) {
-        if(str_cmp(argv[i], "-kana")) {
+        if(str_eql(argv[i], "-kana")) {
             if(currarg != arg_nothing)
                 cmdl_missing_value(currarg);
             currarg = arg_kana;
-        } else if(str_cmp(argv[i], "-comb")) {
+        } else if(str_eql(argv[i], "-comb")) {
             if(currarg != arg_nothing)
                 cmdl_missing_value(currarg);
             currarg = arg_comb;
-        } else if(str_cmp(argv[i], "-row")) {
+        } else if(str_eql(argv[i], "-row")) {
             if(currarg != arg_nothing)
                 cmdl_missing_value(currarg);
             currarg = arg_row;
-        } else if(str_cmp(argv[i], "-help")) {
+        } else if(str_eql(argv[i], "-help")) {
             opts->help = 1;
             currarg = arg_nothing;
         } else {
@@ -203,7 +203,7 @@ static void print_help_and_exit()
         " 'z', 't', 'd',\n\t\t\t'n', 'h', 'b', 'p', 'm', 'y', 'r', 'w' for"
         " corresponding\n\t\t\trows. You can also combine these values into"
         " one string\n\t\t\tto choose multiple rows.\n\t\t\tdefault is"
-        "'vkgsztdnhbpmyrw'\n\n"
+        " 'vkgsztdnhbpmyrw' (all rows)\n\n"
         "  -help\t\t\tdisplay this help and exit\n\n"
     );
     exit(0);
@@ -282,7 +282,7 @@ static void run_game(const kanadarr *kanas)
     while((c = getchar()) != EOF) {
         if(c == '\n') {
             ans[i] = 0;
-            if(str_cmp(cur.kana_name, ans)) {
+            if(str_eql(cur.kana_name, ans)) {
                 printf("\033[0;32mCorrect!\033[0m\n");
                 correct++;
             } else
