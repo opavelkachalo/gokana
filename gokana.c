@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
+#include <signal.h>
 #include "kana_tables.h"
 
 typedef struct cmd_opts {
@@ -268,6 +269,13 @@ static int rand_idx(int len)
     return (int)((double)len*rand()/(RAND_MAX+1.0));
 }
 
+static volatile int cont_run = 1;
+
+static void handler(int s)
+{
+    cont_run = 0;
+}
+
 static void run_game(const kanadarr *kanas)
 {
     int c, i, idx, total, correct;
@@ -279,7 +287,12 @@ static void run_game(const kanadarr *kanas)
     total = 0;
     correct = 0;
     i = 0;
-    while((c = getchar()) != EOF) {
+    while(1) {
+        c = getchar();
+        /* cont_run - global variable that can be changed
+         * when program handles SIGINT */
+        if(!cont_run || c == EOF)
+            break;
         if(c == '\n') {
             ans[i] = 0;
             if(str_eql(cur.kana_name, ans)) {
@@ -310,6 +323,14 @@ int main(int argc, char **argv)
 {
     cmdopts opts = { 'b', 'b', "vkgsztdnhbpmyrw", 0 };
     kanadarr kanas = { 0, 16, malloc(sizeof(kana) * 16) };
+
+    struct sigaction act;
+    act.sa_handler = handler;
+    /* sa_flags explicitly set to 0 to override SA_RESTART
+     * (which is set by default when using `signal` system call) */
+    act.sa_flags = 0;
+    sigaction(SIGINT, &act, NULL);
+
     parse_cmdline(argc, argv, &opts);
     if(opts.help)
         print_help_and_exit();
